@@ -1691,7 +1691,7 @@ defmodule AshPostgres.MigrationGenerator do
           :delta ->
             Codec.encode_delta(operations, %{
               previous_hash: nil,
-              resulting_hash: Map.get(snapshot, :hash),
+              resulting_hash: Codec.full_state_hash(snapshot),
               migration: nil
             })
 
@@ -3424,7 +3424,7 @@ defmodule AshPostgres.MigrationGenerator do
       file,
       Codec.encode_delta([op], %{
         previous_hash: nil,
-        resulting_hash: Map.get(snapshot, :hash),
+        resulting_hash: Codec.full_state_hash(snapshot),
         migration: nil
       })
     )
@@ -4091,7 +4091,7 @@ defmodule AshPostgres.MigrationGenerator do
   end
 
   defp do_snapshot(resource, table, schema \\ nil) do
-    snapshot = %{
+    %{
       attributes: attributes(resource, table),
       identities: identities(resource),
       table: table || AshPostgres.DataLayer.Info.table(resource),
@@ -4106,8 +4106,6 @@ defmodule AshPostgres.MigrationGenerator do
       has_create_action: has_create_action?(resource),
       create_table_options: AshPostgres.DataLayer.Info.create_table_options(resource)
     }
-
-    Map.put(snapshot, :hash, Codec.full_state_hash(snapshot))
   end
 
   defp has_create_action?(resource) do

@@ -205,6 +205,75 @@ defmodule AshPostgres.MigrationGeneratorUpstreamRefreshTest do
     end
   end
 
+  defmodule Department do
+    use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+    postgres do
+      repo AshPostgres.TestRepo
+      table "departments"
+    end
+
+    actions do
+      defaults([:create, :read])
+    end
+
+    multitenancy do
+      strategy(:attribute)
+      attribute(:org_id)
+    end
+
+    attributes do
+      uuid_primary_key(:id)
+      attribute(:org_id, :uuid, allow_nil?: false)
+      attribute(:run_id, :uuid, allow_nil?: false)
+    end
+
+    identities do
+      identity(:scope, [:run_id, :id])
+    end
+  end
+
+  defmodule Member do
+    use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+    postgres do
+      repo AshPostgres.TestRepo
+      table "members"
+
+      references do
+        reference :department, match_tenant?: true, match_with: [scope_id: :run_id]
+      end
+    end
+
+    actions do
+      defaults([:create, :read])
+    end
+
+    multitenancy do
+      strategy(:attribute)
+      attribute(:tenant_id)
+    end
+
+    attributes do
+      uuid_primary_key(:id)
+      attribute(:tenant_id, :uuid, allow_nil?: false)
+      attribute(:scope_id, :uuid, allow_nil?: false)
+    end
+
+    relationships do
+      belongs_to(:department, Department, allow_nil?: false)
+    end
+  end
+
+  defmodule CompositeDomain do
+    use Ash.Domain
+
+    resources do
+      resource(Department)
+      resource(Member)
+    end
+  end
+
   setup %{tmp_dir: tmp_dir} do
     %{
       snapshot_path: Path.join(tmp_dir, "snapshots"),
@@ -263,6 +332,24 @@ defmodule AshPostgres.MigrationGeneratorUpstreamRefreshTest do
              ~S{ALTER TABLE books ALTER CONSTRAINT books_author_id_fkey DEFERRABLE INITIALLY DEFERRED}
 
     refute down =~ "ALTER CONSTRAINT"
+  end
+
+  @tag story: "US-APMG-132"
+  test "canonical hashing occurs after composite reference normalization", context do
+    generate(CompositeDomain, context)
+    assert [file] = Path.wildcard("#{context.snapshot_path}/test_repo/members/*.json")
+
+    {hash, snapshot} =
+      file |> File.read!() |> Jason.decode!(objects: :ordered_objects) |> Access.pop("hash")
+
+    expected = :sha256 |> :crypto.hash(Jason.encode!(snapshot, pretty: true)) |> Base.encode16()
+    assert hash == expected
+    contents = Enum.map_join(migrations(context), "\n", &File.read!/1)
+    assert {unique_index, _} = :binary.match(contents, "create unique_index(:departments")
+    assert {foreign_key, _} = :binary.match(contents, "references(:departments")
+    assert unique_index < foreign_key
+    assert contents =~ "tenant_id: :org_id"
+    assert contents =~ "scope_id: :run_id"
   end
 
   defp generate(domain, context) do

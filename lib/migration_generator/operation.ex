@@ -97,8 +97,8 @@ defmodule AshPostgres.MigrationGenerator.Operation do
       # Primary-key destinations only do so when match_tenant?: true (opt-in).
       if !Map.get(reference, :primary_key?, false) or Map.get(reference, :match_tenant?) do
         with_targets =
-          [{as_atom(source_attribute), as_atom(destination_attribute)}]
-          |> Enum.into(reference.match_with || %{})
+          reference
+          |> reference_match_with(source_attribute)
           |> with_targets()
 
         # Defaults to `match: :full`; the verifier only allows other match types
@@ -112,6 +112,26 @@ defmodule AshPostgres.MigrationGenerator.Operation do
     def with_match(reference, _) do
       explicit_with_match(reference)
     end
+
+    @doc "The extra source/destination columns that the rendered foreign key actually matches."
+    @spec reference_match_with(reference :: map(), source_tenant :: atom() | String.t() | nil) ::
+            map() | nil
+    def reference_match_with(
+          %{
+            destination_attribute: column,
+            multitenancy: %{strategy: :attribute, attribute: tenant}
+          } = reference,
+          source_tenant
+        )
+        when not is_nil(source_tenant) and column != tenant do
+      if !Map.get(reference, :primary_key?, false) or Map.get(reference, :match_tenant?) do
+        Map.put(reference.match_with || %{}, as_atom(source_tenant), as_atom(tenant))
+      else
+        Map.get(reference, :match_with)
+      end
+    end
+
+    def reference_match_with(reference, _source_tenant), do: Map.get(reference, :match_with)
 
     defp explicit_with_match(reference) do
       with_targets = with_targets(reference.match_with)
