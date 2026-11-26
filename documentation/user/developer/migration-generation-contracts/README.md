@@ -152,4 +152,9 @@ generated output. Other configured repositories keep their own capabilities.
 | [US-APMG-125](US-APMG-125.md) | Recreate a tenant foreign key when it becomes nullable |
 | [US-APMG-126](US-APMG-126.md) | Nilify selected reference columns under multitenancy |
 
+| [US-APMG-127](US-APMG-127.md) | Hash the canonical snapshot contents |
+| [US-APMG-128](US-APMG-128.md) | Restore columns before their custom indexes |
+| [US-APMG-129](US-APMG-129.md) | Preserve shared-table nullability for synthetic creates |
+| [US-APMG-130](US-APMG-130.md) | Roll back a new deferrable reference |
+
 Executable verification is pending with the host's compile/test owner.

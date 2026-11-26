@@ -182,7 +182,9 @@ defmodule AshPostgres.SnapshotDeltaTest do
 
       decoded = operations |> Codec.encode_delta() |> Codec.decode_delta()
       assert Enum.reduce(decoded.operations, empty, &Reducer.apply_op(&2, &1)) == state
-      assert state |> Codec.encode_full_state() |> Codec.decode_full_state() == state
+
+      assert state |> Codec.encode_full_state() |> Codec.decode_full_state() ==
+               Map.put(state, :hash, Codec.full_state_hash(state))
     end
   end
 

@@ -136,7 +136,7 @@ end
 ## Delta snapshots (opt-in)
 
 By default, each resource's snapshot is a single JSON file capturing its
-*entire* current state. When two branches independently regenerate migrations
+_entire_ current state. When two branches independently regenerate migrations
 they each rewrite that file, so a git merge produces a real JSON conflict.
 
 You can opt a repo into a **delta snapshot** format where each codegen writes
@@ -201,3 +201,18 @@ rename it to different names, or both add the same column name), the
 reducer aborts on the next codegen with a `ConflictError` naming the exact
 delta file and operation index. Resolve manually — typically by editing or
 deleting one of the deltas — then re-run codegen.
+
+## Snapshot hashes
+
+A full-state snapshot's `hash` is the SHA-256 digest of its canonical JSON
+encoding without the hash field. The encoding orders keys and normalizes
+attributes, identities and indexes before hashing. An old hash value does not
+contribute to the next digest.
+
+`AshPostgres.MigrationGenerator.generate/2` uses
+`AshPostgres.MigrationGenerator.Operation.Codec.full_state_hash/1` for logical
+state hashes, including delta result metadata. Full-state writing uses
+`Codec.encode_full_state/1`, which computes the digest before the final
+`Jason.encode!/2`. `full_state_hash/1` calls `:crypto.hash/2` and
+`Base.encode16/1`. This keeps the fork's extracted codec aligned with upstream
+canonical hashing. Existing legacy snapshot files remain readable.

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2019 ash_postgres contributors <https://github.com/ash-project/ash_postgres/graphs/contributors>
+#
+# SPDX-License-Identifier: MIT
+
 defmodule AshPostgres.MigrationGeneratorUpstreamRefreshTest do
   use ExUnit.Case, async: true
   import ExUnit.CaptureIO
@@ -8,148 +12,226 @@ defmodule AshPostgres.MigrationGeneratorUpstreamRefreshTest do
 
   defmodule Post do
     use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
     postgres do
       repo AshPostgres.TestRepo
       table "posts"
+
       custom_indexes do
         index ["title"]
       end
     end
+
     actions do
-      defaults [:create, :read]
+      defaults([:create, :read])
     end
+
     attributes do
-      uuid_primary_key :id
-      attribute :title, :string, public?: true
+      uuid_primary_key(:id)
+      attribute(:title, :string, public?: true)
     end
   end
 
   defmodule Comment do
     use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
     postgres do
       repo AshPostgres.TestRepo
       table "comments"
     end
+
     actions do
-      defaults [:create, :read]
+      defaults([:create, :read])
     end
+
     attributes do
-      uuid_primary_key :id
+      uuid_primary_key(:id)
     end
+
     relationships do
-      belongs_to :post, Post, public?: true
+      belongs_to(:post, Post, public?: true)
     end
   end
 
   defmodule PostWithoutTitle do
     use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
     postgres do
       repo AshPostgres.TestRepo
       table "posts"
     end
+
     actions do
-      defaults [:create, :read]
+      defaults([:create, :read])
     end
+
     attributes do
-      uuid_primary_key :id
+      uuid_primary_key(:id)
     end
   end
 
   defmodule ManualCreate do
     use Ash.Resource.ManualCreate
     @impl Ash.Resource.ManualCreate
-    @spec create(changeset :: Ash.Changeset.t(), opts :: keyword(), context :: map()) :: {:ok, struct()}
+    @spec create(changeset :: Ash.Changeset.t(), opts :: keyword(), context :: map()) ::
+            {:ok, struct()}
     def create(changeset, _opts, _context), do: {:ok, Ash.Changeset.apply_attributes(changeset)}
   end
 
   defmodule ManualPost do
     use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
     postgres do
       repo AshPostgres.TestRepo
       table "manual_posts"
       has_synthetic_create? true
     end
+
     actions do
       create :create do
-        manual ManualCreate
+        manual(ManualCreate)
       end
     end
+
     attributes do
-      uuid_primary_key :id
-      attribute :body, :string, allow_nil?: false, public?: true
+      uuid_primary_key(:id)
+      attribute(:body, :string, allow_nil?: false, public?: true)
     end
   end
 
   defmodule ManualPostOther do
     use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
     postgres do
       repo AshPostgres.TestRepo
       table "manual_posts"
       has_synthetic_create? true
     end
+
     actions do
       create :create do
-        manual ManualCreate
+        manual(ManualCreate)
       end
     end
+
     attributes do
-      uuid_primary_key :id
-      attribute :reason, :string, allow_nil?: false, public?: true
+      uuid_primary_key(:id)
+      attribute(:reason, :string, allow_nil?: false, public?: true)
     end
   end
 
   defmodule Author do
     use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
     postgres do
       repo AshPostgres.TestRepo
       table "authors"
     end
+
     actions do
-      defaults [:create, :read]
+      defaults([:create, :read])
     end
+
     attributes do
-      uuid_primary_key :id
+      uuid_primary_key(:id)
     end
   end
 
   defmodule Book do
     use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
     postgres do
       repo AshPostgres.TestRepo
       table "books"
+
       references do
         reference :author, deferrable: :initially
       end
     end
+
     actions do
-      defaults [:create, :read]
+      defaults([:create, :read])
     end
+
     attributes do
-      uuid_primary_key :id
+      uuid_primary_key(:id)
     end
+
     relationships do
-      belongs_to :author, Author, public?: true
+      belongs_to(:author, Author, public?: true)
+    end
+  end
+
+  defmodule InitialDomain do
+    use Ash.Domain
+
+    resources do
+      resource(Post)
+      resource(Comment)
+    end
+  end
+
+  defmodule PostDomain do
+    use Ash.Domain
+
+    resources do
+      resource(Post)
+    end
+  end
+
+  defmodule RemovedTitleDomain do
+    use Ash.Domain
+
+    resources do
+      resource(PostWithoutTitle)
+    end
+  end
+
+  defmodule ManualDomain do
+    use Ash.Domain
+
+    resources do
+      resource(ManualPost)
+      resource(ManualPostOther)
+    end
+  end
+
+  defmodule ReferenceDomain do
+    use Ash.Domain
+
+    resources do
+      resource(Author)
+      resource(Book)
     end
   end
 
   setup %{tmp_dir: tmp_dir} do
-    %{snapshot_path: Path.join(tmp_dir, "snapshots"), migration_path: Path.join(tmp_dir, "migrations")}
+    %{
+      snapshot_path: Path.join(tmp_dir, "snapshots"),
+      migration_path: Path.join(tmp_dir, "migrations")
+    }
   end
 
+  @tag story: "US-APMG-127"
   test "upstream canonical snapshot hashing survives the fork's codec extraction", context do
-    generate([Post, Comment], context)
+    generate(InitialDomain, context)
     files = Path.wildcard("#{context.snapshot_path}/test_repo/{posts,comments}/*.json")
     assert [_, _] = files
+
     for file <- files do
-      {hash, snapshot} = file |> File.read!() |> Jason.decode!(objects: :ordered_objects) |> Access.pop("hash")
-      assert hash == :sha256 |> :crypto.hash(Jason.encode!(snapshot, pretty: true)) |> Base.encode16()
+      {hash, snapshot} =
+        file |> File.read!() |> Jason.decode!(objects: :ordered_objects) |> Access.pop("hash")
+
+      expected = :sha256 |> :crypto.hash(Jason.encode!(snapshot, pretty: true)) |> Base.encode16()
+      assert hash == expected
     end
   end
 
+  @tag story: "US-APMG-128"
   test "upstream rollback restores a removed column before its custom index", context do
-    generate([Post], context)
+    generate(PostDomain, context)
     send(self(), {:mix_shell_input, :yes?, true})
-    generate([PostWithoutTitle], context)
+    generate(RemovedTitleDomain, context)
     assert [_initial, removal] = migrations(context)
     [up, down] = removal |> File.read!() |> String.split("def down", parts: 2)
     assert {drop_index, _} = :binary.match(up, "drop_if_exists index(:posts, [\"title\"]")
@@ -160,8 +242,9 @@ defmodule AshPostgres.MigrationGeneratorUpstreamRefreshTest do
     assert add_column < create_index
   end
 
+  @tag story: "US-APMG-129"
   test "upstream manual-create shared tables preserve nullable columns", context do
-    generate([ManualPost, ManualPostOther], context)
+    generate(ManualDomain, context)
     contents = Enum.map_join(migrations(context), "\n", &File.read!/1)
     assert contents =~ ~r/add :body, :text(?:\s|$)/
     assert contents =~ ~r/add :reason, :text(?:\s|$)/
@@ -169,18 +252,29 @@ defmodule AshPostgres.MigrationGeneratorUpstreamRefreshTest do
     refute contents =~ ~r/add :reason, :text, null: false/
   end
 
-  test "upstream new deferrable references roll back without altering dropped constraints", context do
-    generate([Author, Book], context)
+  @tag story: "US-APMG-130"
+  test "upstream new deferrable references roll back without altering dropped constraints",
+       context do
+    generate(ReferenceDomain, context)
     assert [file] = migrations(context)
     [up, down] = file |> File.read!() |> String.split("def down", parts: 2)
-    assert up =~ ~S{ALTER TABLE books ALTER CONSTRAINT books_author_id_fkey DEFERRABLE INITIALLY DEFERRED}
+
+    assert up =~
+             ~S{ALTER TABLE books ALTER CONSTRAINT books_author_id_fkey DEFERRABLE INITIALLY DEFERRED}
+
     refute down =~ "ALTER CONSTRAINT"
   end
 
-  defp generate(resources, context) do
+  defp generate(domain, context) do
     capture_io(fn ->
-      MigrationGenerator.generate(resources, snapshot_path: context.snapshot_path,
-        migration_path: context.migration_path, quiet: true, format: false, auto_name: true)
+      MigrationGenerator.generate(domain,
+        snapshot_path: context.snapshot_path,
+        migration_path: context.migration_path,
+        quiet: true,
+        format: false,
+        name: "migrate_resources_refresh_#{length(migrations(context))}",
+        auto_name: true
+      )
     end)
   end
 
