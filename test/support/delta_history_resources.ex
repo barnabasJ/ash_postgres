@@ -602,4 +602,233 @@ defmodule AshPostgres.Test.DeltaHistory do
       end
     end
   end
+
+  # Two branches off one table. history_branches starts as Base; branch A
+  # advances twice (A1, A2); branch B advances once (B1); Merged is what a merge
+  # of the two holds; Next is a real change made after that merge. ClashText and
+  # ClashCount are two branches that add the same attribute incompatibly.
+  defmodule Branches do
+    @moduledoc false
+
+    defmodule Base do
+      use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+      postgres do
+        table "history_branches"
+        repo AshPostgres.TestRepo
+      end
+
+      actions do
+        defaults([:create, :read])
+      end
+
+      attributes do
+        uuid_primary_key(:id)
+        attribute(:title, :string, public?: true)
+      end
+    end
+
+    defmodule A1 do
+      use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+      postgres do
+        table "history_branches"
+        repo AshPostgres.TestRepo
+      end
+
+      actions do
+        defaults([:create, :read])
+      end
+
+      attributes do
+        uuid_primary_key(:id)
+        attribute(:title, :string, public?: true)
+        attribute(:body, :string, public?: true)
+      end
+    end
+
+    defmodule A2 do
+      use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+      postgres do
+        table "history_branches"
+        repo AshPostgres.TestRepo
+      end
+
+      actions do
+        defaults([:create, :read])
+      end
+
+      attributes do
+        uuid_primary_key(:id)
+        attribute(:title, :string, public?: true)
+        attribute(:body, :string, public?: true)
+        attribute(:archived, :boolean, public?: true)
+      end
+    end
+
+    defmodule B1 do
+      use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+      postgres do
+        table "history_branches"
+        repo AshPostgres.TestRepo
+      end
+
+      actions do
+        defaults([:create, :read])
+      end
+
+      attributes do
+        uuid_primary_key(:id)
+        attribute(:title, :string, public?: true)
+        attribute(:tags, :string, public?: true)
+      end
+    end
+
+    defmodule Merged do
+      use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+      postgres do
+        table "history_branches"
+        repo AshPostgres.TestRepo
+      end
+
+      actions do
+        defaults([:create, :read])
+      end
+
+      attributes do
+        uuid_primary_key(:id)
+        attribute(:title, :string, public?: true)
+        attribute(:body, :string, public?: true)
+        attribute(:archived, :boolean, public?: true)
+        attribute(:tags, :string, public?: true)
+      end
+    end
+
+    defmodule Next do
+      use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+      postgres do
+        table "history_branches"
+        repo AshPostgres.TestRepo
+      end
+
+      actions do
+        defaults([:create, :read])
+      end
+
+      attributes do
+        uuid_primary_key(:id)
+        attribute(:title, :string, public?: true)
+        attribute(:body, :string, public?: true)
+        attribute(:archived, :boolean, public?: true)
+        attribute(:tags, :string, public?: true)
+        attribute(:note, :string, public?: true)
+      end
+    end
+
+    defmodule ClashText do
+      use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+      postgres do
+        table "history_branches"
+        repo AshPostgres.TestRepo
+      end
+
+      actions do
+        defaults([:create, :read])
+      end
+
+      attributes do
+        uuid_primary_key(:id)
+        attribute(:title, :string, public?: true)
+        attribute(:note, :string, public?: true)
+      end
+    end
+
+    defmodule ClashCount do
+      use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+      postgres do
+        table "history_branches"
+        repo AshPostgres.TestRepo
+      end
+
+      actions do
+        defaults([:create, :read])
+      end
+
+      attributes do
+        uuid_primary_key(:id)
+        attribute(:title, :string, public?: true)
+        attribute(:note, :integer, public?: true)
+      end
+    end
+
+    defmodule BaseDomain do
+      use Ash.Domain
+
+      resources do
+        resource(Base)
+      end
+    end
+
+    defmodule DomainA1 do
+      use Ash.Domain
+
+      resources do
+        resource(A1)
+      end
+    end
+
+    defmodule DomainA2 do
+      use Ash.Domain
+
+      resources do
+        resource(A2)
+      end
+    end
+
+    defmodule DomainB1 do
+      use Ash.Domain
+
+      resources do
+        resource(B1)
+      end
+    end
+
+    defmodule DomainMerged do
+      use Ash.Domain
+
+      resources do
+        resource(Merged)
+      end
+    end
+
+    defmodule DomainNext do
+      use Ash.Domain
+
+      resources do
+        resource(Next)
+      end
+    end
+
+    defmodule DomainClashText do
+      use Ash.Domain
+
+      resources do
+        resource(ClashText)
+      end
+    end
+
+    defmodule DomainClashCount do
+      use Ash.Domain
+
+      resources do
+        resource(ClashCount)
+      end
+    end
+  end
 end

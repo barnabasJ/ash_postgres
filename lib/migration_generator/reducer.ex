@@ -71,8 +71,14 @@ defmodule AshPostgres.MigrationGenerator.Reducer do
   `state` is what the delta files replay to — the state `load_reduced_state/2`
   returns. `stored_last_link` is the `resulting_hash` the chain ends on as it is
   WRITTEN: the last file's own value, or the last non-nil one before it. It is
-  what the chain check holds the next file's `previous_hash` to, whatever form
-  the files wrote their hashes in.
+  what the next delta's `previous_hash` is written from, whatever form the files
+  wrote their hashes in.
+
+  The chain is read as the graph it is, not as a line. A delta's
+  `previous_hash` must be the `resulting_hash` of a file before it in the
+  chain — its parent. A delta that continues the file before it and a delta
+  that continues an earlier file beside a sibling both do; the sibling deltas
+  of two branches off one parent are applied in file order, and merge.
 
   Returns `nil` when the table has no delta files.
   """
@@ -80,8 +86,14 @@ defmodule AshPostgres.MigrationGenerator.Reducer do
           {state :: map(), stored_last_link :: String.t() | nil} | nil
   def load_chain(snapshot, opts) do
     case list_delta_files(snapshot_directory(snapshot, opts), opts) do
-      [] -> nil
-      files -> Enum.reduce(files, {empty_state(snapshot), nil}, &apply_file/2)
+      [] ->
+        nil
+
+      files ->
+        {state, stored_last_link, _links} =
+          Enum.reduce(files, {empty_state(snapshot), nil, MapSet.new()}, &apply_file/2)
+
+        {state, stored_last_link}
     end
   end
 
@@ -184,7 +196,10 @@ defmodule AshPostgres.MigrationGenerator.Reducer do
     end
   end
 
-  defp apply_file(file_path, {state, prev_hash}) do
+  # `{state, stored_last_link, links}`: the replayed state, the chain's stored
+  # last link (the last file's written resulting_hash, or the last non-nil one
+  # before it), and every resulting_hash a file of the chain has written so far.
+  defp apply_file(file_path, {state, stored_last_link, links}) do
     contents = File.read!(file_path)
 
     if !Codec.delta?(contents) do
@@ -193,22 +208,35 @@ defmodule AshPostgres.MigrationGenerator.Reducer do
 
     delta = Codec.decode_delta(contents)
 
-    # Validate previous_hash chain. We only enforce this when both values are
-    # present — initial deltas set previous_hash: null. The link is the prior
-    # file's WRITTEN resulting_hash, never a digest recomputed here: a chain
-    # whose older files carry hashes in an older form still holds by its stored
-    # link, and no file is re-hashed to make it hold.
-    if delta.previous_hash != nil and prev_hash != nil and delta.previous_hash != prev_hash do
+    # Validate previous_hash against the chain as the graph it is. A delta's
+    # link must be the written resulting_hash of a file BEFORE it in this chain:
+    # that is what makes the file its parent. The delta after a file and a
+    # sibling delta beside it both satisfy it — two branches off one parent
+    # merge, in file order — and a link no earlier file wrote does not.
+    #
+    # It is enforced only where the chain holds a link to hold it to: initial
+    # deltas set previous_hash: null, and a chain whose files wrote no hashes
+    # reduces as it always did. The link is always a WRITTEN resulting_hash,
+    # never a digest recomputed here: a chain whose older files carry hashes in
+    # an older form still holds by its stored links, and no file is re-hashed
+    # to make it hold.
+    if delta.previous_hash != nil and MapSet.size(links) > 0 and
+         not MapSet.member?(links, delta.previous_hash) do
       raise ConflictError,
         file: file_path,
         op_index: 0,
         op_type: "<delta>",
         reason:
-          "previous_hash #{inspect(delta.previous_hash)} does not match prior resulting_hash " <>
-            "#{inspect(prev_hash)} — the delta chain has diverged"
+          "previous_hash #{inspect(delta.previous_hash)} does not match a resulting_hash " <>
+            "written by any delta before it in this chain (the one before it ends on " <>
+            "#{inspect(stored_last_link)}) — the delta chain has diverged"
     end
 
-    {apply_operations(delta.operations, state, file_path), delta.resulting_hash || prev_hash}
+    links =
+      if is_binary(delta.resulting_hash), do: MapSet.put(links, delta.resulting_hash), else: links
+
+    {apply_operations(delta.operations, state, file_path),
+     delta.resulting_hash || stored_last_link, links}
   end
 
   # The one replay both sides share: the reader over a file's operations, the writer over the
