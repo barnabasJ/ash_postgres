@@ -1,0 +1,488 @@
+{
+  "generated_at": "2026-11-26T13:21:24Z",
+  "migration": null,
+  "operations": [
+    {
+      "base_filter": null,
+      "create_table_options": null,
+      "has_create_action": true,
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "repo": "Elixir.Makewright.Repo",
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "temporal": null,
+      "type": "create_table"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"gen_random_uuid()\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": true,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "nonce_hash",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "org_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "repository_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "session_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "session_ref",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "checked_sha",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "run_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "step_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "principal_id",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "presenting_user_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "\"active\"",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "state",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "expires_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "minted_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "revoked_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "inserted_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "updated_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_checkout_grants",
+      "type": "add_attribute"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "5FC44B655E42B620A345DE402622C9ABA17B094E2148D203AC36FD1E65812EE5",
+  "version": 2
+}

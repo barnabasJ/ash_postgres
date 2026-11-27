@@ -1,0 +1,277 @@
+{
+  "generated_at": "2026-11-26T15:44:02Z",
+  "migration": null,
+  "operations": [
+    {
+      "base_filter": null,
+      "create_table_options": null,
+      "has_create_action": true,
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "repo": "Elixir.Makewright.Repo",
+      "schema": null,
+      "table": "workflow_executions",
+      "temporal": null,
+      "type": "create_table"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"gen_random_uuid()\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": true,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_executions",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "org_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_executions",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "name",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_executions",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "\"building\"",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "state",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_executions",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "%{}",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "input",
+        "type": "map"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_executions",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "%{}",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "context",
+        "type": "map"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_executions",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "inserted_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_executions",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "updated_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_executions",
+      "type": "add_attribute"
+    },
+    {
+      "citext_keys": [],
+      "concurrently": false,
+      "identity": {
+        "all_tenants?": false,
+        "base_filter": null,
+        "index_name": "workflow_executions_scoped_id_index",
+        "keys": [
+          {
+            "type": "atom",
+            "value": "id"
+          }
+        ],
+        "name": "scoped_id",
+        "nils_distinct?": true,
+        "where": null
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_executions",
+      "temporal": null,
+      "type": "add_unique_index"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "33A76DF05C583AFC655A734E8B05D5C03B373193F0CB74AEF2D7C85CDB1312F1",
+  "version": 2
+}

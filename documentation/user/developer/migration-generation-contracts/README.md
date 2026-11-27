@@ -157,5 +157,7 @@ generated output. Other configured repositories keep their own capabilities.
 | [US-APMG-130](US-APMG-130.md) | Roll back a new deferrable reference |
 | [US-APMG-131](US-APMG-131.md) | Order foreign keys after their complete tenant key |
 | [US-APMG-132](US-APMG-132.md) | Hash normalized composite-reference snapshots |
+| [US-APMG-133](US-APMG-133.md) | Hash a new delta over the chain it continues |
+| [US-APMG-134](US-APMG-134.md) | Keep earlier delta chains loading, replaying and extending |
 
 Executable verification is pending with the host's compile/test owner.

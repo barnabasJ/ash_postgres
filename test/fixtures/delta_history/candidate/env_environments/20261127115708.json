@@ -1,0 +1,848 @@
+{
+  "generated_at": "2026-11-27T11:57:07Z",
+  "migration": null,
+  "operations": [
+    {
+      "base_filter": null,
+      "create_table_options": null,
+      "has_create_action": true,
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "repo": "Elixir.Makewright.Repo",
+      "schema": null,
+      "table": "env_environments",
+      "temporal": null,
+      "type": "create_table"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"uuid_generate_v7()\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": true,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "tenant_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "scope_key",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "backend",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "%{}",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "spec",
+        "type": "map"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "\"acquiring\"",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "state",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "0",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "attempt",
+        "type": "bigint"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "1",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "generation",
+        "type": "bigint"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "effect",
+        "type": "map"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "workspace",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "workspace_instance",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "workspace_request",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "workspace_error",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "workspace_claim",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "workspace_lease_until",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "0",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "workspace_cleanup_failures",
+        "type": "bigint"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "false",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "setup_done",
+        "type": "boolean"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "wait_reason",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "failure_kind",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "failure",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "cleanup_error",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "0",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "cleanup_attempts",
+        "type": "bigint"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "cancel_reason",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "claimed_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "ready_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "last_used_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "released_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "inserted_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "updated_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "type": "add_attribute"
+    },
+    {
+      "citext_keys": [],
+      "concurrently": false,
+      "identity": {
+        "all_tenants?": false,
+        "base_filter": null,
+        "index_name": "env_environments_scope_identity_index",
+        "keys": [
+          {
+            "type": "atom",
+            "value": "tenant_id"
+          },
+          {
+            "type": "atom",
+            "value": "scope_key"
+          }
+        ],
+        "name": "scope_identity",
+        "nils_distinct?": true,
+        "where": null
+      },
+      "multitenancy": {
+        "attribute": "tenant_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "env_environments",
+      "temporal": null,
+      "type": "add_unique_index"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "D64D933540B4FF394BEDBCEDAEBDB56E8BFC02B0FB2222EF8BB77D9C20F3480D",
+  "version": 2
+}

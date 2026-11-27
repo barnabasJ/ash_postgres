@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-11-27T18:24:45Z",
+  "migration": null,
+  "operations": [
+    {
+      "base_filter": null,
+      "create_table_options": null,
+      "has_create_action": true,
+      "multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "repo": "Elixir.AshPostgres.TestRepo",
+      "schema": null,
+      "table": "history_rename_old",
+      "temporal": null,
+      "type": "create_table"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"gen_random_uuid()\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": true,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "history_rename_old",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "body",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "history_rename_old",
+      "type": "add_attribute"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "E1CF7507B2620BB9C6CA111B52B3DAB84412C8B62A62EAA5D9829DFE4FAA0A02",
+  "version": 2
+}

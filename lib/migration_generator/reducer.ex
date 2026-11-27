@@ -58,16 +58,85 @@ defmodule AshPostgres.MigrationGenerator.Reducer do
   Raises `ConflictError` if any operation fails to apply cleanly.
   """
   def load_reduced_state(snapshot, opts) do
-    files = list_delta_files(snapshot_directory(snapshot, opts), opts)
-
-    if files == [] do
-      nil
-    else
-      {state, _last_hash} =
-        Enum.reduce(files, {empty_state(snapshot), nil}, &apply_file/2)
-
-      state
+    case load_chain(snapshot, opts) do
+      nil -> nil
+      {state, _stored_last_link} -> state
     end
+  end
+
+  @doc """
+  The delta chain of a table as it lies on disk, read by the production load
+  path: `{state, stored_last_link}`.
+
+  `state` is what the delta files replay to — the state `load_reduced_state/2`
+  returns. `stored_last_link` is the `resulting_hash` the chain ends on as it is
+  WRITTEN: the last file's own value, or the last non-nil one before it. It is
+  what the chain check holds the next file's `previous_hash` to, whatever form
+  the files wrote their hashes in.
+
+  Returns `nil` when the table has no delta files.
+  """
+  @spec load_chain(snapshot :: map(), opts :: struct()) ::
+          {state :: map(), stored_last_link :: String.t() | nil} | nil
+  def load_chain(snapshot, opts) do
+    case list_delta_files(snapshot_directory(snapshot, opts), opts) do
+      [] -> nil
+      files -> Enum.reduce(files, {empty_state(snapshot), nil}, &apply_file/2)
+    end
+  end
+
+  @doc """
+  The canonical digest of a materialized state: the state as the production load
+  and normalization path materializes it — this module's replay, then the codec's
+  `sanitize_snapshot/1` — hashed by `Codec.full_state_hash/1`. It covers every
+  key the reduced state carries, `drop_table_opted_out` and `empty?` among them,
+  and no `hash`.
+  """
+  @spec canonical_hash(state :: map()) :: String.t()
+  def canonical_hash(state) do
+    state |> Codec.sanitize_snapshot() |> Codec.full_state_hash()
+  end
+
+  @doc """
+  The delta to persist for `operations` appended to `chain` — `load_chain/2`'s
+  `{state, stored_last_link}`, or `nil` for a table without deltas. ONE seam for
+  every writer of a delta, so that a written `resulting_hash` IS the digest of
+  what replay yields.
+
+    * `previous_hash` is the chain's stored last link: the value the chain check
+      in `apply_file/2` compares it to, whatever form the last file wrote it in.
+    * `resulting_hash` is `canonical_hash/1` of the state the WHOLE chain
+      materializes to — the files as they lie, then these operations decoded by
+      `Codec.decode_delta/1` from their own encoding and applied by `apply_op/2`,
+      the reader's exact path once the file is on disk. The operations in memory
+      are not what a reader decodes: the generator's attributes carry `:order`,
+      which the codec does not persist, so hashing them would hash a state no
+      reader can materialize.
+
+  `meta` accepts `:migration` and `:generated_at`.
+  """
+  @spec encode_appended_delta(
+          chain :: {state :: map(), stored_last_link :: String.t() | nil} | nil,
+          snapshot :: map(),
+          operations :: [struct()],
+          meta :: map() | keyword()
+        ) :: String.t()
+  def encode_appended_delta(chain, snapshot, operations, meta \\ %{}) do
+    {state, stored_last_link} = chain || {empty_state(snapshot), nil}
+    meta = meta |> Map.new() |> Map.put(:previous_hash, stored_last_link)
+
+    written_as =
+      operations
+      |> Codec.encode_delta(meta)
+      |> Codec.decode_delta()
+      |> Map.fetch!(:operations)
+
+    resulting_hash =
+      written_as
+      |> apply_operations(state, "the delta being written for table #{inspect(snapshot.table)}")
+      |> canonical_hash()
+
+    Codec.encode_delta(operations, Map.put(meta, :resulting_hash, resulting_hash))
   end
 
   @doc "The empty starting-state for a given snapshot (path + multitenancy context)."
@@ -125,7 +194,10 @@ defmodule AshPostgres.MigrationGenerator.Reducer do
     delta = Codec.decode_delta(contents)
 
     # Validate previous_hash chain. We only enforce this when both values are
-    # present — initial deltas set previous_hash: null.
+    # present — initial deltas set previous_hash: null. The link is the prior
+    # file's WRITTEN resulting_hash, never a digest recomputed here: a chain
+    # whose older files carry hashes in an older form still holds by its stored
+    # link, and no file is re-hashed to make it hold.
     if delta.previous_hash != nil and prev_hash != nil and delta.previous_hash != prev_hash do
       raise ConflictError,
         file: file_path,
@@ -136,35 +208,38 @@ defmodule AshPostgres.MigrationGenerator.Reducer do
             "#{inspect(prev_hash)} — the delta chain has diverged"
     end
 
-    new_state =
-      delta.operations
-      |> Enum.with_index()
-      |> Enum.reduce(state, fn {op, idx}, acc ->
-        try do
-          apply_op(acc, op)
-        rescue
-          err in [ConflictError] ->
-            reraise err, __STACKTRACE__
+    {apply_operations(delta.operations, state, file_path), delta.resulting_hash || prev_hash}
+  end
 
-          err ->
-            reraise ConflictError.exception(
-                      file: file_path,
-                      op_index: idx,
-                      op_type: op_type_string(op),
-                      reason: Exception.message(err)
-                    ),
-                    __STACKTRACE__
-        catch
-          :throw, {:reducer_error, reason} ->
-            raise ConflictError,
-              file: file_path,
-              op_index: idx,
-              op_type: op_type_string(op),
-              reason: reason
-        end
-      end)
+  # The one replay both sides share: the reader over a file's operations, the writer over the
+  # operations it is about to persist. `source` names the delta in a conflict's message.
+  defp apply_operations(operations, state, source) do
+    operations
+    |> Enum.with_index()
+    |> Enum.reduce(state, fn {op, idx}, acc ->
+      try do
+        apply_op(acc, op)
+      rescue
+        err in [ConflictError] ->
+          reraise err, __STACKTRACE__
 
-    {new_state, delta.resulting_hash || prev_hash}
+        err ->
+          reraise ConflictError.exception(
+                    file: source,
+                    op_index: idx,
+                    op_type: op_type_string(op),
+                    reason: Exception.message(err)
+                  ),
+                  __STACKTRACE__
+      catch
+        :throw, {:reducer_error, reason} ->
+          raise ConflictError,
+            file: source,
+            op_index: idx,
+            op_type: op_type_string(op),
+            reason: reason
+      end
+    end)
   end
 
   defp op_type_string(%mod{}), do: mod |> Module.split() |> List.last() |> Macro.underscore()
