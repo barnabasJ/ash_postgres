@@ -32,12 +32,13 @@ last link. Its `resulting_hash` covers the state the entire history plus the
 decoded newly written operations materializes to. Generator-only metadata
 that the codec does not persist cannot enter this hash.
 
-Files replay in sorted filename order. A non-null parent link may name any
-earlier written resulting hash, so sibling branches with a common parent can
-merge. A link unknown to the prior history fails. This reconciliation adds no
-multiple-root acceptance or operation-conflict suppression. Existing initial
-null links retain their existing contract; duplicate create/add operations
-still fail through the reducer.
+Files replay in sorted filename order. Parent validation applies only when
+`previous_hash` is non-null and prior stored resulting hashes exist. Under
+that condition, the parent may name any earlier written resulting hash, so
+sibling branches can merge; an unknown parent fails. Null-link and hashless
+history behavior is retained compatibility, not a new root-policy guarantee.
+`CreateTable` refreshes metadata rather than rejecting a duplicate create;
+conflicting `AddAttribute` operations still fail through the reducer.
 
 For table renames and schema moves, the writer reads the old directory before
 moving history. The same chain-aware append seam is used for ordinary changes
