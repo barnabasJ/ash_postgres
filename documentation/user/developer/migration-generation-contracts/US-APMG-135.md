@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2019 ash_postgres contributors <https://github.com/ash-project/ash_postgres/graphs/contributors>
+
+SPDX-License-Identifier: MIT
+-->
+
 # US-APMG-135: Read a delta chain as the graph it is
 
 As a developer, I work on more than one branch at once.

@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2019 ash_postgres contributors <https://github.com/ash-project/ash_postgres/graphs/contributors>
+
+SPDX-License-Identifier: MIT
+-->
+
 # Upstream refresh and canonical snapshot hashes
 
 Reason: the consuming application required the fork to include current upstream

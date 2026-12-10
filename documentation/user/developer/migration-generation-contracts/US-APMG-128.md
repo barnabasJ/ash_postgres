@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2019 ash_postgres contributors <https://github.com/ash-project/ash_postgres/graphs/contributors>
+
+SPDX-License-Identifier: MIT
+-->
+
 # US-APMG-128: Restore columns before their custom indexes
 
 As a developer, I use the migration generator contract.

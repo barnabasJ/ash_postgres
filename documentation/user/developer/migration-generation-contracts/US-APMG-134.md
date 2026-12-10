@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2019 ash_postgres contributors <https://github.com/ash-project/ash_postgres/graphs/contributors>
+
+SPDX-License-Identifier: MIT
+-->
+
 # US-APMG-134: Keep earlier delta chains loading, replaying and extending
 
 As a developer, I keep delta files that an earlier generator wrote.

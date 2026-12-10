@@ -43,3 +43,18 @@ modules and one chained filter in required pin-added helpers; true owned main
 passed the same configured check. The fixture modules now declare their
 internal documentation status and the equivalent filter uses one pass. No
 resource DSL, fixture bytes, gate configuration or assertion was weakened.
+
+PostgreSQL 18 then exposed a separate test-helper classification defect.
+`ExistingHistoryTest.normalized_plan/2` treated extension manifests as delta
+snapshots. True main also rejects that non-versioned payload through the public
+delta decoder. The helper now compares extension metadata as decoded JSON.
+Its regression verifies the metadata contents and detects version changes.
+The affected PostgreSQL 18 history scope passed all 14 tests. No extension
+keys were added to the snapshot codec.
+
+Upstream REUSE 6.3.0 found 45 missing licensing obligations in required pin-added
+files. Ten Markdown files now carry the existing project's SPDX header. Thirty-five
+JSON fixtures use license sidecars, with their contents preserved byte for byte.
+The unchanged true-main control reports 236 separate pre-existing obligations.
+Those remain open debt; this report does not claim a green whole-project REUSE
+gate or waive the configured check.

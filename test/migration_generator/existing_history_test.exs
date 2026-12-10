@@ -519,6 +519,21 @@ defmodule AshPostgres.MigrationGenerator.ExistingHistoryTest do
     {printed, path, binary, pending}
   end
 
+  @tag story: "US-APMG-134"
+  test "pending-plan normalization preserves separate extension metadata", %{tmp_dir: tmp_dir} do
+    context = %{migration_path: Path.join(tmp_dir, "migrations")}
+    path = Path.join(tmp_dir, "snapshots/test_repo/extensions.json")
+    metadata = %{"installed" => ["ash-functions"], "ash_functions_version" => 7}
+
+    assert [{"snapshots/test_repo", ".json", ^metadata}] =
+             normalized_plan([{path, Jason.encode!(metadata)}], context)
+
+    changed = Map.put(metadata, "ash_functions_version", 8)
+
+    refute normalized_plan([{path, Jason.encode!(metadata)}], context) ==
+             normalized_plan([{path, Jason.encode!(changed)}], context)
+  end
+
   # What each pending file would be and hold, without what differs from one run to the next by
   # construction: a file name carries a timestamp, and a migration's module line carries the unique
   # migration name of its run.
@@ -527,14 +542,20 @@ defmodule AshPostgres.MigrationGenerator.ExistingHistoryTest do
       where = Path.relative_to(Path.dirname(path), Path.dirname(context.migration_path))
 
       holds =
-        if String.ends_with?(path, ".json") do
-          delta = Codec.decode_delta(contents)
+        cond do
+          Path.basename(path) == "extensions.json" ->
+            Jason.decode!(contents)
 
-          {Enum.map(delta.operations, & &1.__struct__), delta.previous_hash, delta.resulting_hash}
-        else
-          contents
-          |> String.split("\n")
-          |> Enum.reject(&(String.trim_leading(&1) |> String.starts_with?("defmodule ")))
+          String.ends_with?(path, ".json") ->
+            delta = Codec.decode_delta(contents)
+
+            {Enum.map(delta.operations, & &1.__struct__), delta.previous_hash,
+             delta.resulting_hash}
+
+          true ->
+            contents
+            |> String.split("\n")
+            |> Enum.reject(&(String.trim_leading(&1) |> String.starts_with?("defmodule ")))
         end
 
       {where, Path.extname(path), holds}
