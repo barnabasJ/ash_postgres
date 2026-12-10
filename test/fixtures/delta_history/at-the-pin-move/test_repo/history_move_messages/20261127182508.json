@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-11-27T18:24:45Z",
+  "migration": null,
+  "operations": [
+    {
+      "base_filter": null,
+      "create_table_options": null,
+      "has_create_action": true,
+      "multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "repo": "Elixir.AshPostgres.TestRepo",
+      "schema": null,
+      "table": "history_move_messages",
+      "temporal": null,
+      "type": "create_table"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"gen_random_uuid()\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": true,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "history_move_messages",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "body",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "history_move_messages",
+      "type": "add_attribute"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "261FCD2AB7BC9CFD752CBA3CC4E77FCA20090FCBCC27C49DCBE166A32B1E48A8",
+  "version": 2
+}

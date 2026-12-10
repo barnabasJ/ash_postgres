@@ -151,5 +151,14 @@ generated output. Other configured repositories keep their own capabilities.
 | [US-APMG-124](US-APMG-124.md) | Respect an explicit tenant reference match type |
 | [US-APMG-125](US-APMG-125.md) | Recreate a tenant foreign key when it becomes nullable |
 | [US-APMG-126](US-APMG-126.md) | Nilify selected reference columns under multitenancy |
+| [US-APMG-127](US-APMG-127.md) | Hash the canonical snapshot contents |
+| [US-APMG-128](US-APMG-128.md) | Restore columns before their custom indexes |
+| [US-APMG-129](US-APMG-129.md) | Preserve shared-table nullability for synthetic creates |
+| [US-APMG-130](US-APMG-130.md) | Roll back a new deferrable reference |
+| [US-APMG-131](US-APMG-131.md) | Order foreign keys after their complete tenant key |
+| [US-APMG-132](US-APMG-132.md) | Hash normalized composite-reference snapshots |
+| [US-APMG-133](US-APMG-133.md) | Hash a new delta over the chain it continues |
+| [US-APMG-134](US-APMG-134.md) | Keep earlier delta chains loading, replaying and extending |
+| [US-APMG-135](US-APMG-135.md) | Read a delta chain as the graph it is |
 
 Executable verification is pending with the host's compile/test owner.

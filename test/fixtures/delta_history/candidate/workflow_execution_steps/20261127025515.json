@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-11-27T02:55:14Z",
+  "migration": null,
+  "operations": [
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "false",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "cancel_requested",
+        "type": "boolean"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_execution_steps",
+      "type": "add_attribute"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "0637A46B247085298B81632CBBF1DB8EFCC8A2C64AF9121A29F80F94D2866E21",
+  "version": 2
+}

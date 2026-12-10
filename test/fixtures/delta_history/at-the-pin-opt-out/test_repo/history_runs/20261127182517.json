@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-11-27T18:24:45Z",
+  "migration": null,
+  "operations": [
+    {
+      "multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "history_runs",
+      "type": "opt_out_drop_table"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "EDB08106323F8F88E96798FE7869A379309F2715F45F53EBEF00B5E08D53042F",
+  "version": 2
+}

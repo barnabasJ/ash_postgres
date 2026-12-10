@@ -1,0 +1,141 @@
+{
+  "generated_at": "2026-11-27T16:24:37Z",
+  "migration": null,
+  "operations": [
+    {
+      "base_filter": null,
+      "index": {
+        "all_tenants?": true,
+        "concurrently": false,
+        "error_fields": [
+          "state",
+          "in_remaining",
+          "id"
+        ],
+        "fields": [
+          {
+            "type": "atom",
+            "value": "state"
+          },
+          {
+            "type": "atom",
+            "value": "in_remaining"
+          },
+          {
+            "type": "atom",
+            "value": "id"
+          }
+        ],
+        "include": null,
+        "include_base_filter?": true,
+        "message": null,
+        "name": null,
+        "nulls_distinct": true,
+        "prefix": null,
+        "table": null,
+        "unique": false,
+        "using": null,
+        "where": null
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_execution_steps",
+      "type": "add_custom_index"
+    },
+    {
+      "base_filter": null,
+      "index": {
+        "all_tenants?": true,
+        "concurrently": false,
+        "error_fields": [
+          "state",
+          "forward_remaining",
+          "id"
+        ],
+        "fields": [
+          {
+            "type": "atom",
+            "value": "state"
+          },
+          {
+            "type": "atom",
+            "value": "forward_remaining"
+          },
+          {
+            "type": "atom",
+            "value": "id"
+          }
+        ],
+        "include": null,
+        "include_base_filter?": true,
+        "message": null,
+        "name": null,
+        "nulls_distinct": true,
+        "prefix": null,
+        "table": null,
+        "unique": false,
+        "using": null,
+        "where": null
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_execution_steps",
+      "type": "add_custom_index"
+    },
+    {
+      "base_filter": null,
+      "index": {
+        "all_tenants?": true,
+        "concurrently": false,
+        "error_fields": [
+          "state",
+          "out_remaining",
+          "id"
+        ],
+        "fields": [
+          {
+            "type": "atom",
+            "value": "state"
+          },
+          {
+            "type": "atom",
+            "value": "out_remaining"
+          },
+          {
+            "type": "atom",
+            "value": "id"
+          }
+        ],
+        "include": null,
+        "include_base_filter?": true,
+        "message": null,
+        "name": null,
+        "nulls_distinct": true,
+        "prefix": null,
+        "table": null,
+        "unique": false,
+        "using": null,
+        "where": null
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_execution_steps",
+      "type": "add_custom_index"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "97E63F115986DECBA54B92F1C2E1F2C854F673E64872ED1C2852E7AB9CB80097",
+  "version": 2
+}

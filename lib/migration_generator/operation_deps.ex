@@ -108,8 +108,8 @@ defmodule AshPostgres.MigrationGenerator.OperationDeps do
     `down`-validity reason as `:column_custom_index_removed`.
   - `:column_custom_index_removed` — every `RemoveCustomIndex` whose
     structured `fields` list includes this column has run. `RenameAttribute`
-    requires this for its own column so `down` stays valid (see above). Only
-    tracks `fields`, not raw `where`/expression text that might reference
+    and `RemoveAttribute` require this for their own column so `down` stays valid.
+    It tracks `fields`, not raw `where`/expression text that might reference
     the column without listing it — a known gap, to be closed later by
     letting `custom_indexes` declare the columns a raw `where`/expression
     touches, rather than by conservatively widening this back to table
@@ -254,7 +254,7 @@ defmodule AshPostgres.MigrationGenerator.OperationDeps do
           structure_ready_facts(table, schema) ++
             Enum.map(index.fields, fn field ->
               {:column_custom_index_removed,
-               key(table, schema, AshPostgres.CustomIndex.column_name(field))}
+               key(table, schema, normalize_column(AshPostgres.CustomIndex.column_name(field)))}
             end)
 
         [{:custom_index_removed, key(table, schema, custom_index_name(table, index))} | base]
@@ -332,9 +332,9 @@ defmodule AshPostgres.MigrationGenerator.OperationDeps do
   @doc "Facts that must already be provided (by some other operation) before `op` can run."
   def requires(op) do
     case op do
-      %Operation.AddAttribute{table: table, schema: schema, attribute: attribute} ->
+      %Operation.AddAttribute{table: table, schema: schema, attribute: attribute} = op ->
         [{:table_ready, key(table, schema)}] ++
-          reference_requirements(attribute, table, schema)
+          reference_requirements(attribute, table, schema, op.multitenancy)
 
       # `ALTER CONSTRAINT ... DEFERRABLE` runs against a foreign key an `AddAttribute`
       # in this batch creates (it provides `table_columns_settled`); without this it
@@ -378,7 +378,8 @@ defmodule AshPostgres.MigrationGenerator.OperationDeps do
           {:column_ready, key(table, schema, old_attribute.source)},
           {:column_ready, key(table, schema, new_attribute.source)}
         ] ++
-          serial_sequence_requirements ++ reference_requirements(new_attribute, table, schema)
+          serial_sequence_requirements ++
+          reference_requirements(new_attribute, table, schema, op.multitenancy)
 
       %Operation.SerialSequenceTransition{
         table: table,
@@ -417,7 +418,8 @@ defmodule AshPostgres.MigrationGenerator.OperationDeps do
       %Operation.RemoveAttribute{table: table, schema: schema, attribute: attribute} ->
         [
           {:table_ready, key(table, schema)},
-          {:column_check_constraint_removed, key(table, schema, attribute.source)}
+          {:column_check_constraint_removed, key(table, schema, attribute.source)},
+          {:column_custom_index_removed, key(table, schema, attribute.source)}
         ]
 
       %Operation.AddUniqueIndex{table: table, schema: schema, identity: identity} = op ->
@@ -561,10 +563,18 @@ defmodule AshPostgres.MigrationGenerator.OperationDeps do
   defp reference_requirements(
          %{references: %{table: table, destination_attribute: column} = reference} = attribute,
          own_table,
-         own_schema
+         own_schema,
+         multitenancy
        ) do
     schema = Map.get(reference, :schema)
-    match_with = Map.get(reference, :match_with) || %{}
+
+    source_tenant =
+      case multitenancy do
+        %{strategy: :attribute, attribute: attribute} -> attribute
+        _other -> nil
+      end
+
+    match_with = Operation.Helper.reference_match_with(reference, source_tenant) || %{}
 
     # A composite foreign key (`with:` via match_with) references the
     # destination column plus the match_with destination columns. Postgres
@@ -593,7 +603,7 @@ defmodule AshPostgres.MigrationGenerator.OperationDeps do
       Enum.map(source_columns, &{:column_ready, key(own_table, own_schema, &1)})
   end
 
-  defp reference_requirements(_, _, _), do: []
+  defp reference_requirements(_, _, _, _), do: []
 
   # The columns the rendered unique index actually covers: attribute-strategy
   # multitenancy prefixes the tenant attribute at render time (see

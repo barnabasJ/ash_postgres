@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-11-27T03:30:41Z",
+  "migration": null,
+  "operations": [
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "budget_ms",
+        "type": "bigint"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_execution_steps",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "deadline_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_execution_steps",
+      "type": "add_attribute"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "563941D4BA696787FB6ED5BA1A44F1793437B8FB2B37A85B7ADC425769D1CA93",
+  "version": 2
+}

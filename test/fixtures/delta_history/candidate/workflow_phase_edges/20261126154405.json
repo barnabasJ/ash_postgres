@@ -1,0 +1,728 @@
+{
+  "generated_at": "2026-11-26T15:44:02Z",
+  "migration": null,
+  "operations": [
+    {
+      "base_filter": null,
+      "create_table_options": null,
+      "has_create_action": true,
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "repo": "Elixir.Makewright.Repo",
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "temporal": null,
+      "type": "create_table"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "inserted_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "updated_at",
+        "type": "utc_datetime_usec"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "fragment(\"gen_random_uuid()\")",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": true,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "org_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "source_phase",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "target_phase",
+        "type": "text"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "run_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_attribute"
+    },
+    {
+      "citext_keys": [],
+      "concurrently": false,
+      "identity": {
+        "all_tenants?": false,
+        "base_filter": null,
+        "index_name": "workflow_phase_edges_unique_edge_index",
+        "keys": [
+          {
+            "type": "atom",
+            "value": "run_id"
+          },
+          {
+            "type": "atom",
+            "value": "source_step_id"
+          },
+          {
+            "type": "atom",
+            "value": "source_phase"
+          },
+          {
+            "type": "atom",
+            "value": "target_step_id"
+          },
+          {
+            "type": "atom",
+            "value": "target_phase"
+          }
+        ],
+        "name": "unique_edge",
+        "nils_distinct?": true,
+        "where": null
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "temporal": null,
+      "type": "add_unique_index"
+    },
+    {
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "new_attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": {
+          "deferrable": false,
+          "destination_attribute": "id",
+          "destination_attribute_default": "nil",
+          "destination_attribute_generated": false,
+          "index?": false,
+          "index_where": null,
+          "match_tenant?": true,
+          "match_type": null,
+          "match_with": null,
+          "multitenancy": {
+            "attribute": "org_id",
+            "global": false,
+            "strategy": "attribute"
+          },
+          "name": "workflow_phase_edges_run_id_fkey",
+          "on_delete": null,
+          "on_update": null,
+          "primary_key?": true,
+          "schema": "public",
+          "table": "workflow_executions"
+        },
+        "scale": null,
+        "size": null,
+        "source": "run_id",
+        "type": "uuid"
+      },
+      "old_attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "run_id",
+        "type": "uuid"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "alter_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": {
+          "deferrable": false,
+          "destination_attribute": "id",
+          "destination_attribute_default": "nil",
+          "destination_attribute_generated": false,
+          "index?": false,
+          "index_where": null,
+          "match_tenant?": true,
+          "match_type": null,
+          "match_with": null,
+          "multitenancy": {
+            "attribute": "org_id",
+            "global": false,
+            "strategy": "attribute"
+          },
+          "name": "workflow_phase_edges_run_id_fkey",
+          "on_delete": null,
+          "on_update": null,
+          "primary_key?": true,
+          "schema": "public",
+          "table": "workflow_executions"
+        },
+        "scale": null,
+        "size": null,
+        "source": "run_id",
+        "type": "uuid"
+      },
+      "direction": "down",
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "drop_foreign_key"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "source_step_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_attribute"
+    },
+    {
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "new_attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": {
+          "deferrable": false,
+          "destination_attribute": "id",
+          "destination_attribute_default": "nil",
+          "destination_attribute_generated": false,
+          "index?": false,
+          "index_where": null,
+          "match_tenant?": true,
+          "match_type": null,
+          "match_with": {
+            "run_id": "run_id"
+          },
+          "multitenancy": {
+            "attribute": "org_id",
+            "global": false,
+            "strategy": "attribute"
+          },
+          "name": "workflow_phase_edges_source_step_id_fkey",
+          "on_delete": null,
+          "on_update": null,
+          "primary_key?": true,
+          "schema": "public",
+          "table": "workflow_execution_steps"
+        },
+        "scale": null,
+        "size": null,
+        "source": "source_step_id",
+        "type": "uuid"
+      },
+      "old_attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "source_step_id",
+        "type": "uuid"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "alter_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": {
+          "deferrable": false,
+          "destination_attribute": "id",
+          "destination_attribute_default": "nil",
+          "destination_attribute_generated": false,
+          "index?": false,
+          "index_where": null,
+          "match_tenant?": true,
+          "match_type": null,
+          "match_with": {
+            "run_id": "run_id"
+          },
+          "multitenancy": {
+            "attribute": "org_id",
+            "global": false,
+            "strategy": "attribute"
+          },
+          "name": "workflow_phase_edges_source_step_id_fkey",
+          "on_delete": null,
+          "on_update": null,
+          "primary_key?": true,
+          "schema": "public",
+          "table": "workflow_execution_steps"
+        },
+        "scale": null,
+        "size": null,
+        "source": "source_step_id",
+        "type": "uuid"
+      },
+      "direction": "down",
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "drop_foreign_key"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "target_step_id",
+        "type": "uuid"
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_attribute"
+    },
+    {
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "new_attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": {
+          "deferrable": false,
+          "destination_attribute": "id",
+          "destination_attribute_default": "nil",
+          "destination_attribute_generated": false,
+          "index?": false,
+          "index_where": null,
+          "match_tenant?": true,
+          "match_type": null,
+          "match_with": {
+            "run_id": "run_id"
+          },
+          "multitenancy": {
+            "attribute": "org_id",
+            "global": false,
+            "strategy": "attribute"
+          },
+          "name": "workflow_phase_edges_target_step_id_fkey",
+          "on_delete": null,
+          "on_update": null,
+          "primary_key?": true,
+          "schema": "public",
+          "table": "workflow_execution_steps"
+        },
+        "scale": null,
+        "size": null,
+        "source": "target_step_id",
+        "type": "uuid"
+      },
+      "old_attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "target_step_id",
+        "type": "uuid"
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "alter_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": false,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": {
+          "deferrable": false,
+          "destination_attribute": "id",
+          "destination_attribute_default": "nil",
+          "destination_attribute_generated": false,
+          "index?": false,
+          "index_where": null,
+          "match_tenant?": true,
+          "match_type": null,
+          "match_with": {
+            "run_id": "run_id"
+          },
+          "multitenancy": {
+            "attribute": "org_id",
+            "global": false,
+            "strategy": "attribute"
+          },
+          "name": "workflow_phase_edges_target_step_id_fkey",
+          "on_delete": null,
+          "on_update": null,
+          "primary_key?": true,
+          "schema": "public",
+          "table": "workflow_execution_steps"
+        },
+        "scale": null,
+        "size": null,
+        "source": "target_step_id",
+        "type": "uuid"
+      },
+      "direction": "down",
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "drop_foreign_key"
+    },
+    {
+      "base_filter": null,
+      "index": {
+        "all_tenants?": true,
+        "concurrently": false,
+        "error_fields": [
+          "run_id",
+          "source_step_id",
+          "source_phase"
+        ],
+        "fields": [
+          {
+            "type": "atom",
+            "value": "run_id"
+          },
+          {
+            "type": "atom",
+            "value": "source_step_id"
+          },
+          {
+            "type": "atom",
+            "value": "source_phase"
+          }
+        ],
+        "include": null,
+        "include_base_filter?": true,
+        "message": null,
+        "name": null,
+        "nulls_distinct": true,
+        "prefix": null,
+        "table": null,
+        "unique": false,
+        "using": null,
+        "where": null
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_custom_index"
+    },
+    {
+      "base_filter": null,
+      "index": {
+        "all_tenants?": true,
+        "concurrently": false,
+        "error_fields": [
+          "run_id",
+          "target_step_id",
+          "target_phase"
+        ],
+        "fields": [
+          {
+            "type": "atom",
+            "value": "run_id"
+          },
+          {
+            "type": "atom",
+            "value": "target_step_id"
+          },
+          {
+            "type": "atom",
+            "value": "target_phase"
+          }
+        ],
+        "include": null,
+        "include_base_filter?": true,
+        "message": null,
+        "name": null,
+        "nulls_distinct": true,
+        "prefix": null,
+        "table": null,
+        "unique": false,
+        "using": null,
+        "where": null
+      },
+      "multitenancy": {
+        "attribute": "org_id",
+        "global": false,
+        "strategy": "attribute"
+      },
+      "schema": null,
+      "table": "workflow_phase_edges",
+      "type": "add_custom_index"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "4C226CCB40368BDC7934DC44985244097919425C084FD9E9ED886C1CA5269CF3",
+  "version": 2
+}

@@ -304,6 +304,39 @@ defmodule AshPostgres.Test.MultitenancyTest do
     |> Ash.load!([:linked_non_multitenant_posts_through_multitenant_link], tenant: org1)
   end
 
+  test "filtering across a many_to_many to a non multitenant resource through a multitenant join resource",
+       %{org1: org1} do
+    [linked, unlinked] =
+      for name <- ["linked", "unlinked"] do
+        Post
+        |> Ash.Changeset.for_create(:create, %{name: name})
+        |> Ash.Changeset.set_tenant(org1)
+        |> Ash.create!()
+      end
+
+    global_post =
+      GlobalPost
+      |> Ash.Changeset.for_create(:create, %{title: "fred"})
+      |> Ash.create!()
+
+    NonMultitenantPostMultitenantLink
+    |> Ash.Changeset.for_create(:create, %{source_id: linked.id, dest_id: global_post.id},
+      tenant: org1
+    )
+    |> Ash.create!()
+
+    linked_id = linked.id
+
+    assert [%{id: ^linked_id}] =
+             Post
+             |> Ash.Query.filter(
+               linked_non_multitenant_posts_through_multitenant_link.title == "fred"
+             )
+             |> Ash.read!(tenant: org1)
+
+    refute unlinked.id == linked_id
+  end
+
   test "loading across an attribute multitenant join resource only follows the tenant's links",
        %{org1: org1, org2: org2} do
     [source, linked, other] =
@@ -362,6 +395,45 @@ defmodule AshPostgres.Test.MultitenancyTest do
     assert record.org_id == org1.id
 
     assert Ash.create!(TenantPostLink, input, upsert_opts).org_id == org1.id
+  end
+
+  test "an upsert on the primary key doesn't update or return a record in another tenant", %{
+    org1: org1,
+    org2: org2
+  } do
+    user = Ash.create!(User, %{name: "theirs"}, tenant: tenant(org2))
+
+    assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Changes.StaleRecord{}]}} =
+             Ash.create(User, %{id: user.id, name: "hello"}, upsert?: true, tenant: tenant(org1))
+
+    for opts <- [
+          [upsert_fields: [:name]],
+          [upsert_fields: :replace_all],
+          [upsert_fields: [:name], return_skipped_upsert?: true]
+        ] do
+      upsert_opts = [upsert?: true, tenant: tenant(org1)] ++ opts
+
+      assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Changes.StaleRecord{}]}} =
+               Ash.create(User, %{id: user.id, name: "hello"}, upsert_opts)
+
+      assert %Ash.BulkResult{records: []} =
+               Ash.bulk_create(
+                 [%{id: user.id, name: "hello"}],
+                 User,
+                 :create,
+                 upsert_opts ++ [return_records?: true, return_errors?: true]
+               )
+    end
+
+    assert %{name: "theirs", org_id: org_id} = Ash.get!(User, user.id, tenant: tenant(org2))
+    assert org_id == org2.id
+
+    assert %{name: "hello"} =
+             Ash.create!(User, %{id: user.id, name: "hello"},
+               upsert?: true,
+               upsert_fields: [:name],
+               tenant: tenant(org2)
+             )
   end
 
   test "manage_relationship from context multitenant resource to attribute multitenant resource doesn't raise an error" do

@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-11-27T18:24:45Z",
+  "migration": null,
+  "operations": [
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "archived",
+        "type": "boolean"
+      },
+      "multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "history_runs",
+      "type": "add_attribute"
+    },
+    {
+      "attribute": {
+        "allow_nil?": true,
+        "default": "nil",
+        "generated?": false,
+        "precision": null,
+        "primary_key?": false,
+        "references": null,
+        "scale": null,
+        "size": null,
+        "source": "body",
+        "type": "text"
+      },
+      "commented?": false,
+      "multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "history_runs",
+      "type": "remove_attribute"
+    },
+    {
+      "base_filter": null,
+      "index": {
+        "all_tenants?": false,
+        "concurrently": false,
+        "error_fields": [
+          "body"
+        ],
+        "fields": [
+          {
+            "type": "atom",
+            "value": "body"
+          }
+        ],
+        "include": null,
+        "include_base_filter?": true,
+        "message": null,
+        "name": null,
+        "nulls_distinct": true,
+        "prefix": null,
+        "table": null,
+        "unique": false,
+        "using": null,
+        "where": null
+      },
+      "multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "old_multitenancy": {
+        "attribute": null,
+        "global": null,
+        "strategy": null
+      },
+      "schema": null,
+      "table": "history_runs",
+      "type": "remove_custom_index"
+    }
+  ],
+  "previous_hash": null,
+  "resulting_hash": "0BE50AF632C50B5578E81537C1EA83EC1E62822E155E643ADD9571A756C02B98",
+  "version": 2
+}

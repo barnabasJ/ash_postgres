@@ -49,9 +49,23 @@ defmodule AshPostgres.MigrationGenerator.Operation.Codec do
   @doc """
   Serialize a full-state snapshot map to a pretty-printed JSON string.
 
-  Byte-identical output to the historical `snapshot_to_binary/1`.
+  The hash covers the canonical encoded contents, excluding any previous hash.
   """
+  @spec encode_full_state(snapshot :: map()) :: String.t()
   def encode_full_state(snapshot) do
+    snapshot
+    |> Map.put(:hash, full_state_hash(snapshot))
+    |> encode_full_state_fields()
+  end
+
+  @doc "Hash the canonical full-state encoding without its hash field."
+  @spec full_state_hash(snapshot :: map()) :: String.t()
+  def full_state_hash(snapshot) do
+    contents = snapshot |> Map.delete(:hash) |> encode_full_state_fields()
+    :sha256 |> :crypto.hash(contents) |> Base.encode16()
+  end
+
+  defp encode_full_state_fields(snapshot) do
     snapshot
     |> Map.update!(:attributes, fn attributes ->
       Enum.map(attributes, &encode_attribute/1)

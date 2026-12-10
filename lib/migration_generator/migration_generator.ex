@@ -9,6 +9,7 @@ defmodule AshPostgres.MigrationGenerator do
 
   alias AshPostgres.MigrationGenerator.{Operation, OperationCycleError, OperationDeps, Phase}
   alias AshPostgres.MigrationGenerator.Operation.Codec
+  alias AshPostgres.MigrationGenerator.Reducer
 
   defstruct snapshot_path: nil,
             migration_path: nil,
@@ -653,10 +654,22 @@ defmodule AshPostgres.MigrationGenerator do
                 operations_to_migrations(public_operations, repo, opts, false)
             end
 
+          # Where each new delta's prior history lies when the delta is encoded. For a renamed or
+          # schema-moved table that is the OLD table's directory: the files move only after the
+          # deltas are encoded, and not at all under check, dry-run or snapshots-only. The same map
+          # moves them below, where it always did.
+          history_moves = snapshot_history_moves(snapshots_with_operations, rename_map)
+
           files =
             migrations
             |> Enum.concat(
-              create_new_snapshot(snapshots_with_operations, repo_name(repo), opts, tenant?)
+              create_new_snapshot(
+                snapshots_with_operations,
+                history_moves,
+                repo_name(repo),
+                opts,
+                tenant?
+              )
             )
             |> then(fn files ->
               # In delta mode, a rename or schema move must move the OLD table's delta files into
@@ -666,8 +679,7 @@ defmodule AshPostgres.MigrationGenerator do
               # subsequent `remove_orphan_snapshots` simply deletes the empty
               # shell. In full-state mode there's only one snapshot file per
               # table, so the rename does not require a move.
-              snapshots_with_operations
-              |> snapshot_history_moves(rename_map)
+              history_moves
               |> move_rename_snapshots(repo, opts)
 
               remove_orphan_snapshots(orphan_snapshots, opts)
@@ -1662,7 +1674,13 @@ defmodule AshPostgres.MigrationGenerator do
     end)
   end
 
-  defp create_new_snapshot(snapshots_with_operations, repo_name, opts, tenant?) do
+  defp create_new_snapshot(
+         snapshots_with_operations,
+         history_moves,
+         repo_name,
+         opts,
+         tenant?
+       ) do
     Enum.map(snapshots_with_operations, fn {snapshot, operations} ->
       snapshot_folder = snapshot_root_folder(snapshot, repo_name, opts, tenant?)
       dev = if opts.dev, do: "_dev"
@@ -1689,11 +1707,15 @@ defmodule AshPostgres.MigrationGenerator do
       snapshot_binary =
         case snapshot_format(opts, snapshot.repo) do
           :delta ->
-            Codec.encode_delta(operations, %{
-              previous_hash: nil,
-              resulting_hash: Map.get(snapshot, :hash),
-              migration: nil
-            })
+            # The written resulting_hash is the digest of what the whole chain
+            # replays to, and previous_hash the chain's stored last link — both
+            # taken by the reducer's one seam, over the history as it lies.
+            Reducer.encode_appended_delta(
+              prior_chain(snapshot, history_moves, tenant?, opts),
+              snapshot,
+              operations,
+              %{migration: nil}
+            )
 
           _ ->
             Codec.encode_full_state(snapshot)
@@ -1701,6 +1723,35 @@ defmodule AshPostgres.MigrationGenerator do
 
       {snapshot_file, snapshot_binary}
     end)
+  end
+
+  # The delta chain a new delta is appended to, read where it LIES when the delta is encoded.
+  # A renamed or schema-moved table's history is still in the OLD table's directory then: the
+  # pipeline moves it afterwards (move_rename_snapshots/3), and not at all under check, dry-run
+  # or snapshots-only. The new directory alone would read as a table without a history, and the
+  # digest written would be that of an empty table. The old identity resolves a READ only.
+  defp prior_chain(snapshot, history_moves, tenant?, opts) do
+    holder =
+      case Map.get(history_moves, {snapshot.table, snapshot.schema}) do
+        %{old_table: old_table, old_schema: old_schema} ->
+          # The same minimal snapshot drop_operations_for_orphan_tables/4 loads the old chain with.
+          %{
+            table: old_table,
+            schema: old_schema,
+            repo: snapshot.repo,
+            multitenancy:
+              if tenant? do
+                %{strategy: :context, attribute: nil, global: nil}
+              else
+                %{strategy: nil, attribute: nil, global: nil}
+              end
+          }
+
+        nil ->
+          snapshot
+      end
+
+    Reducer.load_chain(holder, opts)
   end
 
   defp snapshot_root_folder(snapshot, repo_name, opts, tenant?) do
@@ -3023,6 +3074,7 @@ defmodule AshPostgres.MigrationGenerator do
   defp temporal_period_reference?(_), do: false
 
   # The standard reference-splitting path (column + AlterAttribute references + DropForeignKey).
+  # The foreign key is new, so rolling back drops it, deferrability and all: only `up` alters it.
   defp do_add_attribute_with_reference(attribute, snapshot) do
     reference_ops =
       if attribute.references.deferrable do
@@ -3032,12 +3084,6 @@ defmodule AshPostgres.MigrationGenerator do
             schema: snapshot.schema,
             references: attribute.references,
             direction: :up
-          },
-          %Operation.AlterDeferrability{
-            table: snapshot.table,
-            schema: snapshot.schema,
-            references: Map.get(attribute, :references),
-            direction: :down
           }
         ]
       else
@@ -3425,11 +3471,13 @@ defmodule AshPostgres.MigrationGenerator do
       multitenancy: snapshot.multitenancy
     }
 
+    # The written resulting_hash is the digest of what the whole chain replays to
+    # once this opt-out is on it — the state carrying drop_table_opted_out — and
+    # previous_hash the chain's stored last link: the reducer's one seam, over
+    # the existing chain as it lies.
     File.write!(
       file,
-      Codec.encode_delta([op], %{
-        previous_hash: nil,
-        resulting_hash: Map.get(snapshot, :hash),
+      Reducer.encode_appended_delta(Reducer.load_chain(snapshot, opts), snapshot, [op], %{
         migration: nil
       })
     )
@@ -4096,7 +4144,7 @@ defmodule AshPostgres.MigrationGenerator do
   end
 
   defp do_snapshot(resource, table, schema \\ nil) do
-    snapshot = %{
+    %{
       attributes: attributes(resource, table),
       identities: identities(resource),
       table: table || AshPostgres.DataLayer.Info.table(resource),
@@ -4111,19 +4159,14 @@ defmodule AshPostgres.MigrationGenerator do
       has_create_action: has_create_action?(resource),
       create_table_options: AshPostgres.DataLayer.Info.create_table_options(resource)
     }
-
-    hash =
-      :sha256
-      |> :crypto.hash(inspect(snapshot))
-      |> Base.encode16()
-
-    Map.put(snapshot, :hash, hash)
   end
 
   defp has_create_action?(resource) do
-    resource
-    |> Ash.Resource.Info.actions()
-    |> Enum.any?(&(&1.type == :create && !&1.manual))
+    AshPostgres.DataLayer.Info.has_synthetic_create?(resource) ||
+      Enum.any?(
+        Ash.Resource.Info.actions(resource),
+        &(&1.type == :create && !&1.manual)
+      )
   end
 
   defp check_constraints(resource) do
