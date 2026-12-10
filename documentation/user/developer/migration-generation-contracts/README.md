@@ -160,5 +160,8 @@ generated output. Other configured repositories keep their own capabilities.
 | [US-APMG-133](US-APMG-133.md) | Hash a new delta over the chain it continues |
 | [US-APMG-134](US-APMG-134.md) | Keep earlier delta chains loading, replaying and extending |
 | [US-APMG-135](US-APMG-135.md) | Read a delta chain as the graph it is |
+| [US-APMG-136](US-APMG-136.md) | Decode structural fields without resource preloading |
+| [US-APMG-137](US-APMG-137.md) | Replay retained consumer history in a fresh VM |
+| [US-APMG-138](US-APMG-138.md) | Reject unknown structural keys without interning |
 
 Executable verification is pending with the host's compile/test owner.

@@ -82,10 +82,13 @@ defmodule AshPostgres.Test.DeltaHistoryHelpers do
   """
   @spec delta_files(snapshot_path :: Path.t(), table :: String.t()) :: [Path.t()]
   def delta_files(snapshot_path, table) do
+    delta_file = delta_file?()
+
     snapshot_path
     |> json_files_under()
-    |> Enum.filter(delta_file?())
-    |> Enum.filter(&table_directory?(Path.dirname(&1), table))
+    |> Enum.filter(fn file ->
+      delta_file.(file) and table_directory?(Path.dirname(file), table)
+    end)
     |> Enum.sort()
   end
 

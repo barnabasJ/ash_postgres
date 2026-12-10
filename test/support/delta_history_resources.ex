@@ -21,6 +21,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     @moduledoc false
 
     defmodule Run do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -49,6 +51,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule Step do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -96,6 +100,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule Edge do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -151,6 +157,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule Environment do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -180,6 +188,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule Grant do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -205,6 +215,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule Domain do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -223,6 +235,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     @moduledoc false
 
     defmodule RunsV1 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -241,6 +255,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule RunsV2 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -260,6 +276,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule RunsV3 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -287,6 +305,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule RunsV4 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -310,6 +330,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule RunsV5 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -334,6 +356,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule TagsV1 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -352,6 +376,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule TagsV5 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -371,6 +397,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule NotesV1 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -389,6 +417,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule NotesV3 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -407,6 +437,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule NotesV5 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -426,6 +458,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainV1 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -436,6 +470,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainV2 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -446,6 +482,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainV3 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -456,6 +494,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainV4 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -466,6 +506,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainV5 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -478,6 +520,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     # Only history_tags survives: history_runs and history_notes become orphans, and the drop
     # prompt for each is answered "no".
     defmodule TagsOnlyDomain do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -491,6 +535,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     @moduledoc false
 
     defmodule OldV1 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -509,6 +555,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule NewV2 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -528,6 +576,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainV1 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -536,6 +586,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainV2 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -549,6 +601,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     @moduledoc false
 
     defmodule V1 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -567,6 +621,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule V2 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -587,6 +643,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainV1 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -595,6 +653,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainV2 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -611,6 +671,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     @moduledoc false
 
     defmodule Base do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -629,6 +691,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule A1 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -648,6 +712,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule A2 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -668,6 +734,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule B1 do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -687,6 +755,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule Merged do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -708,6 +778,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule Next do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -730,6 +802,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule ClashText do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -749,6 +823,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule ClashCount do
+      @moduledoc false
+
       use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
 
       postgres do
@@ -768,6 +844,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule BaseDomain do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -776,6 +854,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainA1 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -784,6 +864,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainA2 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -792,6 +874,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainB1 do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -800,6 +884,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainMerged do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -808,6 +894,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainNext do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -816,6 +904,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainClashText do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do
@@ -824,6 +914,8 @@ defmodule AshPostgres.Test.DeltaHistory do
     end
 
     defmodule DomainClashCount do
+      @moduledoc false
+
       use Ash.Domain
 
       resources do

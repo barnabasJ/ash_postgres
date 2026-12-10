@@ -48,6 +48,22 @@ and drop-table opt-out. Full-state generation remains supported separately.
 
 The chains name owned public callables and elide private orchestration.
 
+Both `Codec.decode_full_state/1` and `Codec.decode_delta/1` parse binary JSON
+keys through `Jason.decode!/1` or `Jason.decode/1`, then normalize only the
+codec's finite structural-key vocabulary. Structural atoms belong to the codec
+and do not require resource loading. Reference `match_with` maps keep column
+names binary until `decode_references/3` performs its existing semantic name
+conversion. Unknown structural keys raise without interning. The historical
+ignored delta placement key stays binary and ignored. Encoding, version and
+hash formats are unchanged.
+
+`Mix.Tasks.AshPostgres.MigrateSnapshots.run/1` reaches
+`Codec.decode_full_state/1`; `Mix.Tasks.AshPostgres.SquashSnapshots.run/1`
+reaches `Codec.decode_delta/1` and `Reducer.apply_op/2`. Their former index-
+module preload workarounds are removed because the shared decoder now owns
+its structural vocabulary. These tasks do not require retired consumer
+resources to define a reference column's atom before reading history.
+
 - Generate: `Mix.Tasks.AshPostgres.GenerateMigrations.run/1` resolves domains
   through `AshPostgres.Mix.Helpers.domains!/2`, then calls
   `AshPostgres.MigrationGenerator.generate/2`. Invalid `--snapshot-format`

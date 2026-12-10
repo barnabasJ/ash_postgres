@@ -9,6 +9,28 @@ defmodule AshPostgres.MigrationGenerator.Operation.Codec do
 
   @delta_version 2
 
+  # Structural fields are owned by this codec, not by whichever resource modules
+  # happen to be loaded. Column names in `references.match_with` are values of
+  # that schema and remain names until decode_references/3 converts them.
+  @structural_keys ~w(
+    after_tables all_tenants? allow_nil? attribute attributes base_filter check
+    check_constraints citext_keys code? column commented? concurrently constraint
+    create_table_options custom_indexes custom_statements default deferrable
+    destination_attribute destination_attribute_default destination_attribute_generated
+    destination_field destination_field_default destination_field_generated
+    destination_period destination_schema destination_table direction down
+    drop_table_opted_out empty? error_fields fields generated? generated_at global
+    global? has_create_action hash identities identity ignore ignore? include
+    include_base_filter? index index? index_name index_where keys match_tenant?
+    match_type match_with message migration multitenancy name new_attribute
+    new_identity new_schema nils_distinct? nulls_distinct old_attribute old_identity
+    old_multitenancy old_schema old_table on_delete on_update operations order
+    precision prefix previous_hash primary_key? references remove_old? repo
+    resulting_hash scale schema size source source_period statement strategy table
+    temporal temporal_period transition type unique up using value version where
+  )a
+  @structural_key_map Map.new(@structural_keys, &{Atom.to_string(&1), &1})
+
   @op_to_type %{
     Operation.CreateTable => "create_table",
     Operation.DropTable => "drop_table",
@@ -80,10 +102,18 @@ defmodule AshPostgres.MigrationGenerator.Operation.Codec do
     |> Jason.encode!(pretty: true)
   end
 
-  @doc "Decode a full-state snapshot JSON string back into a sanitized map."
+  @doc """
+  Decode a full-state snapshot JSON string back into a sanitized map.
+
+  Structural keys do not require resource modules to be loaded. Unknown
+  structural keys are rejected without creating atoms. Reference match column
+  names use the existing committed-snapshot name conversion during sanitization.
+  """
+  @spec decode_full_state(json :: String.t()) :: map()
   def decode_full_state(json) do
     json
-    |> Jason.decode!(keys: :atoms!)
+    |> Jason.decode!()
+    |> decode_snapshot_keys(:full)
     |> sanitize_snapshot()
   end
 
@@ -181,18 +211,23 @@ defmodule AshPostgres.MigrationGenerator.Operation.Codec do
   `:previous_hash`, `:resulting_hash`, `:migration`, `:generated_at`,
   `:operations` (list of operation structs).
 
+  Structural keys do not depend on resource loading. Reference match column
+  names remain binary until the existing reference decoder converts them.
+
   Raises `ArgumentError` if:
     * the JSON is malformed
     * the top-level value is not a JSON object
     * the version field is missing or not equal to #{@delta_version}
       — legacy full-state files must be migrated via
       `mix ash_postgres.migrate_snapshots`.
+    * an unsupported structural key is present (it is not interned).
   """
+  @spec decode_delta(json :: String.t()) :: map()
   def decode_delta(json) when is_binary(json) do
     decoded =
-      case Jason.decode(json, keys: &decode_delta_key/1) do
+      case Jason.decode(json) do
         {:ok, map} when is_map(map) ->
-          map
+          decode_snapshot_keys(map, :delta)
 
         {:ok, other} ->
           raise ArgumentError,
@@ -1022,11 +1057,27 @@ defmodule AshPostgres.MigrationGenerator.Operation.Codec do
   defp decode_atom(nil), do: nil
   defp decode_atom(value), do: maybe_to_atom(value)
 
-  # Historical delta JSON can contain the placement field removed from the
-  # native AddUniqueIndex struct. Keep that ignored key binary; all supported
-  # keys retain the existing-atom-only decoding contract.
-  defp decode_delta_key("insert_after_attribute_source"), do: "insert_after_attribute_source"
-  defp decode_delta_key(key), do: String.to_existing_atom(key)
+  defp decode_snapshot_keys(value, format) when is_map(value) do
+    Map.new(value, fn
+      {"match_with", names} when is_map(names) ->
+        {:match_with, names}
+
+      {"insert_after_attribute_source" = key, value} when format == :delta ->
+        # This removed placement field is ignored by the existing op decoder.
+        {key, decode_snapshot_keys(value, format)}
+
+      {key, value} ->
+        case Map.fetch(@structural_key_map, key) do
+          {:ok, field} -> {field, decode_snapshot_keys(value, format)}
+          :error -> raise ArgumentError, "Unknown snapshot structural key #{inspect(key)}"
+        end
+    end)
+  end
+
+  defp decode_snapshot_keys(values, format) when is_list(values),
+    do: Enum.map(values, &decode_snapshot_keys(&1, format))
+
+  defp decode_snapshot_keys(value, _format), do: value
 
   defp rewrite(map, keys) do
     Enum.reduce(keys, map, fn {key, to}, map ->
