@@ -480,8 +480,7 @@ defmodule AshPostgres.SnapshotDeltaTest do
                decoded.operations
     end
 
-    @tag story: "US-APDELTA-66"
-
+    @tag story: "US-APDELTA-67"
     test "an already-decoded array attribute type re-sanitizes to itself and digests stably" do
       # The canonical-hash path (`Reducer.canonical_hash/1`, the digest every
       # written delta's resulting_hash must equal) re-sanitizes a state the
@@ -510,8 +509,9 @@ defmodule AshPostgres.SnapshotDeltaTest do
           multitenancy: @base_multitenancy,
           old_multitenancy: @base_multitenancy,
           attribute: %{
-            @text_attribute | source: :host_grid,
-            type: ["array", ["array", "text"]]
+            @text_attribute
+            | source: :host_grid,
+              type: ["array", ["array", "text"]]
           }
         }
       ]

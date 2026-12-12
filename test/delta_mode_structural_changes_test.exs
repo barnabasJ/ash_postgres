@@ -5,7 +5,7 @@
 defmodule AshPostgres.DeltaModeStructuralChangesTest do
   use ExUnit.Case, async: true
   import AshPostgres.Test.DeltaModeHelpers
-  alias AshPostgres.MigrationGenerator.Operation
+  alias AshPostgres.MigrationGenerator.{Operation, Reducer}
   @moduletag :migration
   @moduletag :tmp_dir
 
@@ -295,6 +295,59 @@ defmodule AshPostgres.DeltaModeStructuralChangesTest do
     end
   end
 
+  defmodule StoryApdelta66ArrayV1 do
+    use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+    postgres do
+      table("delta_array_hosts")
+      repo(AshPostgres.TestRepo)
+    end
+
+    actions do
+      defaults([:create, :read, :update, :destroy])
+    end
+
+    attributes do
+      uuid_primary_key(:id)
+      attribute(:allow_hosts, {:array, :string}, public?: true)
+    end
+  end
+
+  defmodule StoryApdelta66Domain1 do
+    use Ash.Domain
+
+    resources do
+      resource(AshPostgres.DeltaModeStructuralChangesTest.StoryApdelta66ArrayV1)
+    end
+  end
+
+  defmodule StoryApdelta66ArrayV2 do
+    use Ash.Resource, domain: nil, data_layer: AshPostgres.DataLayer
+
+    postgres do
+      table("delta_array_hosts")
+      repo(AshPostgres.TestRepo)
+    end
+
+    actions do
+      defaults([:create, :read, :update, :destroy])
+    end
+
+    attributes do
+      uuid_primary_key(:id)
+      attribute(:allow_hosts, {:array, :string}, public?: true)
+      attribute(:env_handle, :string, public?: true)
+    end
+  end
+
+  defmodule StoryApdelta66Domain2 do
+    use Ash.Domain
+
+    resources do
+      resource(AshPostgres.DeltaModeStructuralChangesTest.StoryApdelta66ArrayV2)
+    end
+  end
+
   setup %{tmp_dir: tmp_dir} do
     %{
       snapshot_path: Path.join(tmp_dir, "snapshots"),
@@ -426,6 +479,36 @@ defmodule AshPostgres.DeltaModeStructuralChangesTest do
       assert :title in sources
       assert :body in sources
       assert state.table == "delta_rename_regen_new"
+    end
+
+    @tag story: "US-APDELTA-66"
+    test "appending a delta over an array-carrying chain writes the digest of its replay", %{
+      snapshot_path: sp,
+      migration_path: mp
+    } do
+      # The real codegen writer (create_new_snapshot/5 → Reducer.encode_appended_delta/4)
+      # hashes the replayed chain, so it re-sanitizes an already-decoded
+      # {:array, _} attribute type. That used to raise binary_to_atom on the
+      # tuple and abort codegen for any table whose chain carries an array.
+      run_codegen(StoryApdelta66Domain1, sp, mp)
+
+      # The D1 shape: keep the array column, add a plain one.
+      run_codegen(StoryApdelta66Domain2, sp, mp)
+
+      assert [first_file, second_file] = delta_files(sp, "delta_array_hosts")
+      first = read_delta(first_file)
+      second = read_delta(second_file)
+
+      assert [%{attribute: %{source: :env_handle}}] =
+               ops_of_type(second, Operation.AddAttribute)
+
+      state = reduce_dir(sp, "delta_array_hosts")
+
+      assert Enum.find(state.attributes, &(&1.source == :allow_hosts)).type ==
+               {:array, :text}
+
+      assert second.previous_hash == first.resulting_hash
+      assert second.resulting_hash == Reducer.canonical_hash(state)
     end
   end
 end

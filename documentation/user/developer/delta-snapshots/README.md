@@ -69,4 +69,5 @@ These stories cover the persisted delta protocol, reduction invariants and real 
 | [US-APDELTA-63](US-APDELTA-63.md) | Keep the full delta history when a resource moves schemas |
 | [US-APDELTA-64](US-APDELTA-64.md) | Reject incomplete temporal foreign-key delta state |
 | [US-APDELTA-65](US-APDELTA-65.md) | Remove a temporal primary-key member without codegen drift |
-| [US-APDELTA-66](US-APDELTA-66.md) | decoded array attribute types survive re-sanitization and canonical hashing |
+| [US-APDELTA-66](US-APDELTA-66.md) | Append a codegen delta over an array-carrying chain |
+| [US-APDELTA-67](US-APDELTA-67.md) | Decoded array attribute types survive re-sanitization |

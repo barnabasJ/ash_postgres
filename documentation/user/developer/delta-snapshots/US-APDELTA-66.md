@@ -1,9 +1,9 @@
-# US-APDELTA-66 — Decoded array attribute types survive re-sanitization
+# US-APDELTA-66 — Codegen appends a delta over an array-carrying chain
 
 As a developer, I need persisted delta snapshots to preserve migration semantics and reject inconsistent changes.
 
-Given a replayed delta state whose array attribute types are already decoded, nested arrays included.
-When the state is re-sanitized on the canonical-hash path, or a new delta is appended over it.
-Then array types decode to themselves, stored JSON forms still decode to the same types, and the written `resulting_hash` is the digest of the state the chain replays to.
+Given a delta chain whose table carries an array attribute.
+When codegen appends a later delta to that chain, for example one that adds a plain attribute.
+Then codegen writes the delta without crashing, the delta carries the new `AddAttribute`, and its `resulting_hash` is the digest of the state the whole chain replays to.
 
-Owned by the case `an already-decoded array attribute type re-sanitizes to itself and digests stably` in `test/snapshot_delta_test.exs`.
+Owned by the case `appending a delta over an array-carrying chain writes the digest of its replay` in `test/delta_mode_structural_changes_test.exs`.
