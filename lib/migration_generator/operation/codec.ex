@@ -911,6 +911,15 @@ defmodule AshPostgres.MigrationGenerator.Operation.Codec do
   defp sanitize_type(type, _, _, _), do: type
 
   defp load_type(["array", type]), do: {:array, load_type(type)}
+
+  # The decoded array form re-enters decode: the canonical-hash path
+  # (`Reducer.canonical_hash/1`) re-sanitizes a state the replay already
+  # decoded, so `load_type/1` meets the `{:array, type}` term it produced
+  # itself, nested arrays included. Accept it as the same array instead of
+  # falling through to `maybe_to_atom/1`, which raises `binary_to_atom` on a
+  # tuple.
+  defp load_type({:array, type}), do: {:array, load_type(type)}
+
   defp load_type([type | _]), do: String.to_existing_atom(type)
   defp load_type(type), do: maybe_to_atom(type)
 

@@ -479,6 +479,71 @@ defmodule AshPostgres.SnapshotDeltaTest do
       assert [%Operation.CreateTable{has_create_action: true, base_filter: nil}] =
                decoded.operations
     end
+
+    @tag story: "US-APDELTA-66"
+
+    test "an already-decoded array attribute type re-sanitizes to itself and digests stably" do
+      # The canonical-hash path (`Reducer.canonical_hash/1`, the digest every
+      # written delta's resulting_hash must equal) re-sanitizes a state the
+      # replay already decoded, so an array column reaches
+      # `Codec.sanitize_snapshot/1` carrying the term `load_type/1` itself
+      # produced. Re-decoding that term must be a no-op — not a
+      # `binary_to_atom` raise on a tuple.
+      snapshot = %{
+        table: "env_environments",
+        schema: nil,
+        repo: AshPostgres.TestRepo,
+        multitenancy: @base_multitenancy
+      }
+
+      operations = [
+        %Operation.AddAttribute{
+          table: "env_environments",
+          schema: nil,
+          multitenancy: @base_multitenancy,
+          old_multitenancy: @base_multitenancy,
+          attribute: %{@text_attribute | source: :allow_hosts, type: ["array", "text"]}
+        },
+        %Operation.AddAttribute{
+          table: "env_environments",
+          schema: nil,
+          multitenancy: @base_multitenancy,
+          old_multitenancy: @base_multitenancy,
+          attribute: %{
+            @text_attribute | source: :host_grid,
+            type: ["array", ["array", "text"]]
+          }
+        }
+      ]
+
+      # The writer's own seam: the delta's JSON is decoded and applied, then the
+      # whole state is re-sanitized to hash it. Array and nested-array columns
+      # used to raise here.
+      delta = Codec.decode_delta(Reducer.encode_appended_delta(nil, snapshot, operations, %{}))
+
+      replayed =
+        Enum.reduce(delta.operations, Reducer.empty_state(snapshot), &Reducer.apply_op(&2, &1))
+
+      assert is_binary(delta.resulting_hash)
+      assert delta.resulting_hash == Reducer.canonical_hash(replayed)
+
+      # The stored JSON form still decodes to the same canonical types.
+      assert Enum.map(replayed.attributes, & &1.type) == [
+               {:array, :text},
+               {:array, {:array, :text}}
+             ]
+
+      # Repeated sanitization is stable: sanitizing the already-sanitized state
+      # changes no attribute type, and its digest is the digest.
+      sanitized = Codec.sanitize_snapshot(replayed)
+
+      assert Enum.map(sanitized.attributes, & &1.type) == [
+               {:array, :text},
+               {:array, {:array, :text}}
+             ]
+
+      assert Reducer.canonical_hash(sanitized) == Reducer.canonical_hash(replayed)
+    end
   end
 
   describe "reducer" do
