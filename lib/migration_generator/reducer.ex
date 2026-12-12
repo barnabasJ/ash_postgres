@@ -199,6 +199,16 @@ defmodule AshPostgres.MigrationGenerator.Reducer do
   # `{state, stored_last_link, links}`: the replayed state, the chain's stored
   # last link (the last file's written resulting_hash, or the last non-nil one
   # before it), and every resulting_hash a file of the chain has written so far.
+  #
+  # Trust boundary: the caller of `load_chain/2` or `load_reduced_state/2`
+  # chooses the snapshot directory (via `--snapshot-path`, the repo's
+  # `:snapshots_path`, or the `priv/resource_snapshots` default, plus the
+  # resource's `postgres` table and schema) and is trusted to choose it.
+  # `list_delta_files/2` appends only basenames that `File.ls/1` returned and
+  # `snapshot_filename?/2` matched (14 digits, optional `_dev`, `.json`: no
+  # separator, no `..`), so this deliberately reads entries of the
+  # caller-selected directory on the caller's filesystem.
+  # sobelow_skip ["Traversal.FileModule"]
   defp apply_file(file_path, {state, stored_last_link, links}) do
     contents = File.read!(file_path)
 
