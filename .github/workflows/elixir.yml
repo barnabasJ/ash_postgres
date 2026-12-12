@@ -12,6 +12,9 @@ on:
     branches: [main]
 jobs:
   ash-ci:
+    permissions:
+      contents: write
+      security-events: write
     strategy:
       fail-fast: false
       matrix:
